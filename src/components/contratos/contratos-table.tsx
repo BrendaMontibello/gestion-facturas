@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Contrato } from "@/lib/types/contratos";
+import { parseDateSafe } from "@/lib/date";
 import {
   capitalize,
   determinarCuota,
@@ -42,11 +43,11 @@ export function ContratosTable({
           {contratos.map((contrato) => (
             <TableRow key={contrato.id}>
               <TableCell>
-                {format(new Date(contrato.fecha_inicio), "dd/MM/yyyy")}
+                {format(parseDateSafe(contrato.fecha_inicio), "dd/MM/yyyy")}
               </TableCell>
               <TableCell>
                 {contrato.fecha_final
-                  ? format(new Date(contrato.fecha_final), "MM/yyyy")
+                  ? format(parseDateSafe(contrato.fecha_final), "MM/yyyy")
                   : "-"}
               </TableCell>
               <TableCell>

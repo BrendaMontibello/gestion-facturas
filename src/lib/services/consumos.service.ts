@@ -1,5 +1,5 @@
-import { endOfMonth, startOfMonth } from "date-fns";
 import { createClient as supabase } from "../db/client/supabase-client";
+import { rangoMesFacturacionDesdeFecha } from "../date";
 import {
   ConsumoExtra,
   ConsumoExtraAplicado,
@@ -107,8 +107,7 @@ export async function aplicarConsumoExtraAFacturas(
   // Reemplaza extras del mes al re-subir el archivo
   await deleteBillExtrasByMonth(fecha);
 
-  const inicioMes = startOfMonth(fecha).toISOString();
-  const finMes = endOfMonth(fecha).toISOString();
+  const { inicio: inicioMes, fin: finMes } = rangoMesFacturacionDesdeFecha(fecha);
 
   for (const extra of extras) {
     try {

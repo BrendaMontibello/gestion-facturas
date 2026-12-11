@@ -1,5 +1,5 @@
-import { endOfMonth, startOfMonth } from "date-fns";
 import { createClient as supabase } from "../db/client/supabase-client";
+import { rangoMesFacturacionDesdeFecha } from "../date";
 
 const UUID_NEVER = "00000000-0000-0000-0000-000000000000";
 
@@ -55,14 +55,13 @@ export async function deleteTable(tableName: string) {
 
 export async function deleteFacturasMensualesByMonth(month: Date) {
   try {
-    const start = startOfMonth(month).toISOString();
-    const end = endOfMonth(month).toISOString();
+    const { inicio, fin } = rangoMesFacturacionDesdeFecha(month);
 
     const { error } = await supabase()
       .from("bills_mensuales")
       .delete()
-      .gte("fecha", start)
-      .lte("fecha", end);
+      .gte("fecha", inicio)
+      .lte("fecha", fin);
 
     if (error) throw error;
     return true;
@@ -74,14 +73,13 @@ export async function deleteFacturasMensualesByMonth(month: Date) {
 
 export async function deleteBillsByMonth(month: Date) {
   try {
-    const start = startOfMonth(month).toISOString();
-    const end = endOfMonth(month).toISOString();
+    const { inicio, fin } = rangoMesFacturacionDesdeFecha(month);
 
     const { data: billMensuales } = await supabase()
       .from("bills_mensuales")
       .select("id")
-      .gte("fecha", start)
-      .lte("fecha", end);
+      .gte("fecha", inicio)
+      .lte("fecha", fin);
 
     const ids = billMensuales?.map((billMensual) => billMensual.id) || [];
     if (ids.length === 0) return true;
@@ -101,14 +99,13 @@ export async function deleteBillsByMonth(month: Date) {
 
 export async function deleteBillExtrasByMonth(month: Date) {
   try {
-    const start = startOfMonth(month).toISOString();
-    const end = endOfMonth(month).toISOString();
+    const { inicio, fin } = rangoMesFacturacionDesdeFecha(month);
 
     const { data: billMensuales } = await supabase()
       .from("bills_mensuales")
       .select("id")
-      .gte("fecha", start)
-      .lte("fecha", end);
+      .gte("fecha", inicio)
+      .lte("fecha", fin);
 
     const ids = billMensuales?.map((billMensual) => billMensual.id) || [];
     if (ids.length === 0) return true;

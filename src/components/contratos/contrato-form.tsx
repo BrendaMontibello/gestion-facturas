@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import * as z from "zod";
 
+import { parseDateSafe } from "@/lib/date";
+
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -52,11 +54,11 @@ export function ContratoForm({
     resolver: zodResolver(contratoSchema),
     defaultValues: {
       fecha_inicio: format(
-        new Date(contrato.contract.fecha_inicio),
+        parseDateSafe(contrato.contract.fecha_inicio),
         "yyyy-MM-dd"
       ),
       fecha_final: contrato.contract.fecha_final
-        ? format(new Date(contrato.contract.fecha_final), "yyyy-MM-dd")
+        ? format(parseDateSafe(contrato.contract.fecha_final), "yyyy-MM-dd")
         : undefined,
       entidad: contrato.contract.entidad,
       certificado: contrato.contract.certificado,
@@ -72,9 +74,9 @@ export function ContratoForm({
         ...data,
         id: contrato.contract.id,
         user_id: contrato.user.id,
-        fecha_inicio: new Date(data.fecha_inicio).toISOString(),
+        fecha_inicio: parseDateSafe(data.fecha_inicio).toISOString(),
         fecha_final: data.fecha_final
-          ? new Date(data.fecha_final).toISOString()
+          ? parseDateSafe(data.fecha_final).toISOString()
           : undefined,
       });
 

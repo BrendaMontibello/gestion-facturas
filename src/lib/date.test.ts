@@ -6,6 +6,8 @@ import {
   formatearFechaInicial,
   formatearFechaParaMostrar,
   mesFacturacionISO,
+  parseDateSafe,
+  rangoMesFacturacionISO,
 } from "./date";
 
 describe("date helpers", () => {
@@ -26,6 +28,26 @@ describe("date helpers", () => {
     expect(mesFacturacionISO(new Date(2026, 10, 1))).toBe(
       "2026-11-01T00:00:00.000Z"
     );
+  });
+
+  it("medianoche UTC sigue siendo el día de calendario, en cualquier mes", () => {
+    for (let month = 1; month <= 12; month++) {
+      const iso = `2026-${String(month).padStart(2, "0")}-01T00:00:00.000Z`;
+      const fecha = parseDateSafe(iso);
+      expect(fecha.getFullYear()).toBe(2026);
+      expect(fecha.getMonth() + 1).toBe(month);
+      expect(fecha.getDate()).toBe(1);
+    }
+  });
+
+  it("el rango de diciembre incluye la factura guardada a las 00:00Z", () => {
+    const { inicio, fin } = rangoMesFacturacionISO(2026, 12);
+    const guardada = mesFacturacionISO(new Date(2026, 11, 1));
+    const legacyArgentina = new Date(2026, 11, 1).toISOString();
+
+    expect(guardada >= inicio && guardada <= fin).toBe(true);
+    expect(legacyArgentina >= inicio && legacyArgentina <= fin).toBe(true);
+    expect(guardada < new Date(2026, 11, 1).toISOString()).toBe(true);
   });
 
   it("calcularCuotaActual cubre 12 meses", () => {

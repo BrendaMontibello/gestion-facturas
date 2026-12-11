@@ -9,7 +9,13 @@ import {
   NuevaFacturaLinea,
 } from "../types/facturas";
 import { obtenerUsuarioPorLegajo } from "./usuarios.service";
-import { calcularCuotaActual, mesFacturacionISO } from "../date";
+import {
+  calcularCuotaActual,
+  mesFacturacionISO,
+  parseDateSafe,
+  rangoMesFacturacionDesdeFecha,
+  rangoMesFacturacionISO,
+} from "../date";
 import { capitalize, numberToTwoDecimal } from "../utils";
 import {
   getFacturaTotal,
@@ -33,8 +39,7 @@ export async function obtenerFacturasDelMes(
   month: number,
   year: number
 ): Promise<FacturaCompleta[]> {
-  const startDate = startOfMonth(new Date(year, month - 1, 1));
-  const endDate = endOfMonth(new Date(year, month - 1, 1));
+  const { inicio, fin } = rangoMesFacturacionISO(year, month);
 
   const { data, error } = await supabase()
     .from("bills_mensuales")
@@ -65,8 +70,8 @@ export async function obtenerFacturasDelMes(
     `
     )
 
-    .gte("fecha", startDate.toISOString())
-    .lte("fecha", endDate.toISOString());
+    .gte("fecha", inicio)
+    .lte("fecha", fin);
   // .order('contracts.users.legajo', { ascending: true });
 
   if (error) {
@@ -251,8 +256,7 @@ export async function insertarFacturasBatch(
   // Reemplaza líneas del mes (mantiene cabeceras/extras si existen).
   await deleteBillsByMonth(fecha);
 
-  const inicioMes = startOfMonth(fecha).toISOString();
-  const finMes = endOfMonth(fecha).toISOString();
+  const { inicio: inicioMes, fin: finMes } = rangoMesFacturacionDesdeFecha(fecha);
 
   for (const legajo of legajosListos) {
     const userFacturas = facturas[legajo];
@@ -471,14 +475,12 @@ export async function downloadBillsInTxtFile(
         .toString()
         .padStart(13, "0");
       if (parseInt(newImporte) <= 0) return;
-      // fecha_inicio llega como ISO UTC (ej. 2025-09-04T00:00:00.000Z);
-      // usar UTC evita el desfase de timezone al armar ddmmyyyy.
-      const fecha = new Date(factura.contracts.fecha_inicio);
-      const fechaAlta = `${fecha.getUTCDate().toString().padStart(2, "0")}${(
-        fecha.getUTCMonth() + 1
+      const fecha = parseDateSafe(factura.contracts.fecha_inicio);
+      const fechaAlta = `${fecha.getDate().toString().padStart(2, "0")}${(
+        fecha.getMonth() + 1
       )
         .toString()
-        .padStart(2, "0")}${fecha.getUTCFullYear()}`;
+        .padStart(2, "0")}${fecha.getFullYear()}`;
       // Usar month/year del picker directo: `new Date(`${year}-${month}-01`)`
       // rompe en oct-dic (ISO UTC → mes anterior en Argentina).
       const mes = month.toString().padStart(2, "0");

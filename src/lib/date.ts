@@ -149,11 +149,37 @@ export function mesFacturacionISO(fecha: Date): string {
   ).toISOString();
 }
 
+/**
+ * Rango UTC del mes calendario (incluye el día 1 a las 00:00Z y la medianoche local).
+ * En Argentina, startOfMonth().toISOString() arranca a las 03:00Z y deja afuera
+ * las facturas guardadas como 00:00Z (octubre–diciembre).
+ */
+export function rangoMesFacturacionISO(
+  year: number,
+  month: number
+): { inicio: string; fin: string } {
+  const inicio = new Date(Date.UTC(year, month - 1, 1)).toISOString();
+  const fin = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999)).toISOString();
+  return { inicio, fin };
+}
+
+export function rangoMesFacturacionDesdeFecha(fecha: Date): {
+  inicio: string;
+  fin: string;
+} {
+  return rangoMesFacturacionISO(fecha.getFullYear(), fecha.getMonth() + 1);
+}
+
 export function mesFacturacionDate(year: number, month: number): Date {
   return new Date(year, month - 1, 1);
 }
 
-/** Parsea YYYY-MM-DD o ISO evitando el bug de meses 10-12 con strings sin pad. */
+/**
+ * Fecha de calendario, sin correr el día por el huso.
+ * `2026-12-01` y `2026-12-01T00:00:00.000Z` son el 1 de diciembre.
+ * Una hora local distinta de medianoche UTC se deja como está
+ * (las facturas viejas quedaron a las 03:00Z y ya son el día correcto).
+ */
 export function parseDateSafe(value: string): Date {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     const [y, m, d] = value.split("-").map(Number);
@@ -164,5 +190,20 @@ export function parseDateSafe(value: string): Date {
   if (isNaN(date.getTime())) {
     throw new Error(`Fecha inválida: ${value}`);
   }
+
+  const esMedianocheUtc =
+    date.getUTCHours() === 0 &&
+    date.getUTCMinutes() === 0 &&
+    date.getUTCSeconds() === 0 &&
+    date.getUTCMilliseconds() === 0;
+
+  if (esMedianocheUtc) {
+    return new Date(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate()
+    );
+  }
+
   return date;
 }

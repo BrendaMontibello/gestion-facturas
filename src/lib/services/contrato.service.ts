@@ -37,7 +37,7 @@ export async function crearContrato(
 
   if (
     latestContract?.fecha_final &&
-    isAfter(new Date(latestContract.fecha_final), fechaInicio)
+    isAfter(parseDateSafe(latestContract.fecha_final), fechaInicio)
   ) {
     throw new Error("Un contrato existente es válido");
   }

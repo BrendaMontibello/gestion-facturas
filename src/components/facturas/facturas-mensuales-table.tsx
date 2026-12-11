@@ -13,7 +13,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { FacturaCompleta } from "@/lib/types/facturas";
-import { calcularCuotaActual, formatearFechaParaMostrar } from "@/lib/date";
+import {
+  calcularCuotaActual,
+  formatearFechaParaMostrar,
+  parseDateSafe,
+} from "@/lib/date";
 import { formatearMonto } from "@/lib/utils";
 import {
   getFacturaExtras,
@@ -56,7 +60,7 @@ export function FacturasMensualesTable({
               {facturaMensual.contracts.tipo === "activo"
                 ? calcularCuotaActual(
                     facturaMensual.contracts.fecha_inicio,
-                    new Date(facturaMensual.fecha)
+                    parseDateSafe(facturaMensual.fecha)
                   )
                 : ""}
             </TableCell>
