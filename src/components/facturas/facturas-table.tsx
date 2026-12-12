@@ -1,6 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { startOfMonth } from "date-fns";
 
@@ -176,6 +177,9 @@ export function FacturasTable({
             <TableHead className="text-right font-semibold text-black">
               Total
             </TableHead>
+            <TableHead className="text-right font-semibold text-black">
+              Detalle
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -216,6 +220,11 @@ export function FacturasTable({
               </TableCell>
               <TableCell className="text-right font-bold">
                 {formatearMonto(getFacturaFinalTotal(factura))}
+              </TableCell>
+              <TableCell className="text-right">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/facturas/${factura.id}`}>Ver</Link>
+                </Button>
               </TableCell>
             </TableRow>
           ))}

@@ -23,7 +23,7 @@ import {
   deleteAllData,
   deleteBillExtrasByMonth,
   deleteBillsByMonth,
-  deleteFacturasMensualesByMonth,
+  deleteMesFacturacion,
   deleteTable,
 } from "@/lib/services/database.service";
 
@@ -68,17 +68,32 @@ export default function ResetDatabasePage() {
           title: "Éxito",
           description: "Todos los datos han sido eliminados.",
         });
-      } else if (["bills", "bills_mensuales", "bill_extras"].includes(pending.tableName)) {
-        if (pending.tableName === "bills") {
-          await deleteBillsByMonth(selectedMonth);
-        } else if (pending.tableName === "bills_mensuales") {
-          await deleteFacturasMensualesByMonth(selectedMonth);
-        } else {
-          await deleteBillExtrasByMonth(selectedMonth);
-        }
+      } else if (pending.tableName === "bills_mensuales") {
+        const result = await deleteMesFacturacion(selectedMonth);
         toast({
-          title: "Éxito",
-          description: `${pending.label} del mes seleccionado eliminados.`,
+          title: result.facturas === 0 ? "Sin datos" : "Mes eliminado",
+          description:
+            result.facturas === 0
+              ? "No había facturas en el mes elegido."
+              : `Se borraron ${result.facturas} facturas, ${result.lineas} líneas y ${result.extras} consumos.`,
+        });
+      } else if (pending.tableName === "bills") {
+        const lineas = await deleteBillsByMonth(selectedMonth);
+        toast({
+          title: lineas === 0 ? "Sin datos" : "Líneas eliminadas",
+          description:
+            lineas === 0
+              ? "No había líneas en el mes elegido."
+              : `Se borraron ${lineas} líneas. Las facturas y los consumos siguen.`,
+        });
+      } else if (pending.tableName === "bill_extras") {
+        const extras = await deleteBillExtrasByMonth(selectedMonth);
+        toast({
+          title: extras === 0 ? "Sin datos" : "Consumos eliminados",
+          description:
+            extras === 0
+              ? "No había consumos en el mes elegido."
+              : `Se borraron ${extras} consumos. Las facturas siguen.`,
         });
       } else {
         await deleteTable(pending.tableName);
@@ -89,9 +104,18 @@ export default function ResetDatabasePage() {
       }
     } catch (error) {
       console.error(error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : error &&
+              typeof error === "object" &&
+              "message" in error &&
+              typeof error.message === "string"
+            ? error.message
+            : "Hubo un error al eliminar los datos.";
       toast({
         title: "Error",
-        description: "Hubo un error al eliminar los datos.",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -124,8 +148,9 @@ export default function ResetDatabasePage() {
             {["bills_mensuales", "bills", "bill_extras"].includes(table.name) ? (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Elimina solo los datos de facturación del mes elegido. No borra
-                  usuarios ni contratos.
+                  {table.name === "bills_mensuales"
+                    ? "Borra la facturación completa del mes: cabeceras, líneas de Claro y consumos. No borra usuarios ni contratos."
+                    : "Elimina solo esta parte del mes elegido. No borra usuarios ni contratos."}
                 </p>
                 <MonthYearPicker
                   onChange={(month, year) =>
